@@ -1,4 +1,3 @@
-import React from 'react';
 import Tooltip from './ui/Tooltip';
 
 function AllocationSummary({
@@ -47,7 +46,13 @@ function AllocationSummary({
         </div>
       </div>
 
-      {/* EMERGENCY FUND RUNWAY VISUAL (Upgraded) */}
+      {/* EMERGENCY FUND: neutral until there is required spending to measure against */}
+      {monthlyMandatory <= 0 ? (
+        <div className="mt-6 p-5 rounded-xl border bg-slate-50 border-slate-200">
+          <span className="block text-xs uppercase font-bold tracking-widest text-slate-500">Emergency Runway</span>
+          <p className="text-sm font-medium text-slate-500 mt-2">Add your savings and required spending to see how many months you're covered for.</p>
+        </div>
+      ) : (
       <div className={`mt-6 p-5 rounded-xl border flex flex-col md:flex-row justify-between md:items-center gap-4 transition-colors duration-500 ${isRunwayLow ? 'bg-red-50 border-red-200' : 'bg-emerald-50 border-emerald-200'}`}>
         <div>
           <span className={`block text-xs uppercase font-bold tracking-widest flex items-center ${isRunwayLow ? 'text-red-500' : 'text-emerald-600'}`}>
@@ -79,6 +84,7 @@ function AllocationSummary({
             )}
         </div>
       </div>
+      )}
     </div>
   );
 }

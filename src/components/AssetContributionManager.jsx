@@ -1,13 +1,16 @@
-import React from 'react';
-import Tooltip from './ui/Tooltip';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
+import { getContributionLimits, getTaxTable } from '../utils/taxTables';
 import ContributionRow from './ui/ContributionRow';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 0,
 });
 
-function AssetContributionManager({ data, setData, assets, age, filingStatus, onCreateLinkedAsset, isLocked }) {
+function AssetContributionManager({ data, setData, assets, age, filingStatus, year, onCreateLinkedAsset, isLocked }) {
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addContribution = () => {
+    markAdded();
     setData([...data, { id: Date.now(), name: '', amount: 0, linkedId: 'new' }]);
   };
 
@@ -21,20 +24,12 @@ function AssetContributionManager({ data, setData, assets, age, filingStatus, on
 
   const totalContributions = data.reduce((acc, item) => acc + (item.amount || 0), 0);
 
- // --- DYNAMIC IRS LIMITS (2024/2025) ---
+  // --- IRS LIMITS FOR THE PLAN'S YEAR ---
   const isCatchupAge = age >= 50;
   const isHsaCatchupAge = age >= 55;
   const isFamily = filingStatus === 'Married Filing Jointly';
-  
-  // If married, we assume dual-income household and double the base contribution limits
-  const multiplier = isFamily ? 2 : 1; 
-
-  const limits = {
-    '401k': (23000 * multiplier) + (isCatchupAge ? (7500 * multiplier) : 0),
-    'IRA': (7000 * multiplier) + (isCatchupAge ? (1000 * multiplier) : 0),
-    'HSA': (isFamily ? 8300 : 4150) + (isHsaCatchupAge ? (1000 * multiplier) : 0),
-    'FSA': 3200 * multiplier 
-  };
+  const limits = getContributionLimits(year, age, filingStatus);
+  const limitYear = getTaxTable(year).year;
 
   // Calculate totals per asset category
   const categoryTotals = {};
@@ -55,7 +50,7 @@ function AssetContributionManager({ data, setData, assets, age, filingStatus, on
     // 401k Check
     if (category === '401k' && categoryTotals[category] > limits['401k']) {
       const catchupText = isCatchupAge ? ' (includes 50+ catch-up)' : '';
-      warnings.push(`You have allocated ${formatter.format(categoryTotals[category])} to 401k accounts. Your legal ${entityText} limit is ${formatter.format(limits['401k'])}${catchupText}. (Employer matches do not count).`);
+      warnings.push(`You have allocated ${formatter.format(categoryTotals[category])} to 401k accounts. Your ${limitYear} ${entityText} limit is ${formatter.format(limits['401k'])}${catchupText}. (Employer matches do not count).`);
     }
     
     // IRA Check (Combined Traditional + Roth)
@@ -63,7 +58,7 @@ function AssetContributionManager({ data, setData, assets, age, filingStatus, on
     if ((category === 'IRA' || category === 'Roth IRA') && totalIRA > limits['IRA']) {
       if (!warnings.some(w => w.includes('IRA accounts'))) {
         const catchupText = isCatchupAge ? ' (includes 50+ catch-up)' : '';
-        warnings.push(`You have allocated ${formatter.format(totalIRA)} to IRA accounts. Your ${entityText} limit for all IRAs is ${formatter.format(limits['IRA'])}${catchupText}.`);
+        warnings.push(`You have allocated ${formatter.format(totalIRA)} to IRA accounts. Your ${limitYear} ${entityText} limit for all IRAs is ${formatter.format(limits['IRA'])}${catchupText}.`);
       }
     }
 
@@ -71,7 +66,12 @@ function AssetContributionManager({ data, setData, assets, age, filingStatus, on
     if (category === 'HSA' && categoryTotals[category] > limits['HSA']) {
       const planType = isFamily ? 'Family' : 'Individual';
       const catchupText = isHsaCatchupAge ? ' + 55+ catch-up' : '';
-      warnings.push(`You have allocated ${formatter.format(categoryTotals[category])} to an HSA. Your limit based on a ${planType} plan${catchupText} is ${formatter.format(limits['HSA'])}.`);
+      warnings.push(`You have allocated ${formatter.format(categoryTotals[category])} to an HSA. Your ${limitYear} limit based on a ${planType} plan${catchupText} is ${formatter.format(limits['HSA'])}.`);
+    }
+
+    // FSA Check
+    if (category === 'FSA' && categoryTotals[category] > limits['FSA']) {
+      warnings.push(`You have allocated ${formatter.format(categoryTotals[category])} to an FSA. Your ${limitYear} ${entityText} limit is ${formatter.format(limits['FSA'])}.`);
     }
   });
 
@@ -92,7 +92,7 @@ return (
       )}
     </div>
 
-    <div className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
+    <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
       {data.map((item) => (
         <ContributionRow 
           key={item.id} item={item} type="asset" linkOptions={assets}

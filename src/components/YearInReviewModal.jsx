@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { matchItem } from '../utils/matchItem';
+import { getPlanProjections } from '../utils/projectionEngine';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
+function YearInReviewModal({ year, snap, onStartNextYear, onClose }) {
   const [slide, setSlide] = useState(0);
-  useEffect(() => {
-    if (isOpen) setSlide(0);
-  }, [isOpen]);
-  
+
   const metrics = useMemo(() => {
     if (!snap || !snap.actuals || !snap.plan) return null;
 
@@ -17,11 +16,11 @@ function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
     const actualAssets = actual.assetData?.reduce((acc, a) => acc + (Number(a.balance) || 0), 0) || 0;
     const actualDebts = actual.debtData?.reduce((acc, d) => acc + (Number(d.balance) || 0), 0) || 0;
     const actualNW = actualAssets - actualDebts;
-    const plannedNW = plan.projections?.projectedNetWorth || actualNW; 
+    const projections = getPlanProjections(plan);
+    const plannedNW = projections.projectedNetWorth;
     const nwVariance = actualNW - plannedNW;
 
     let candidates = [];
-    const findMatch = (arr, name) => (arr || []).find(i => i.name === name);
 
     // --- THRESHOLD CONSTANTS ---
     const MIN_DOLLAR_WIN = 100;
@@ -29,7 +28,7 @@ function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
 
     // Income Wins
     (plan.incomeData || []).forEach(pItem => {
-      const aItem = findMatch(actual.incomeData, pItem.name);
+      const aItem = matchItem(actual.incomeData, pItem);
       if (aItem) {
         const pVal = Number(pItem.gross) || 0;
         const aVal = Number(aItem.gross) || 0;
@@ -41,7 +40,7 @@ function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
 
     // Spending Wins
     (plan.spendingData || []).forEach(pItem => {
-      const aItem = findMatch(actual.spendingData, pItem.name);
+      const aItem = matchItem(actual.spendingData, pItem);
       if (aItem) {
         const pVal = Number(pItem.amount) || 0;
         const aVal = Number(aItem.amount) || 0;
@@ -52,10 +51,10 @@ function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
     });
 
     // Debt Wins
-    (plan.debtData || []).forEach(pItem => {
-      const aItem = findMatch(actual.debtData, pItem.name);
+    projections.projectedDebts.forEach(pItem => {
+      const aItem = matchItem(actual.debtData, pItem);
       if (aItem) {
-        const pVal = Number(pItem.balance) || 0;
+        const pVal = Number(pItem.projectedEOY) || 0;
         const aVal = Number(aItem.balance) || 0;
         const delta = pVal - aVal;
         const pct = pVal > 0 ? (delta / pVal) * 100 : 100;
@@ -73,7 +72,7 @@ function YearInReviewModal({ isOpen, year, snap, onStartNextYear, onClose }) {
     return { actualNW, plannedNW, nwVariance, topDollarWin, topPctWins };
   }, [snap]);
 
-  if (!isOpen || !metrics) return null;
+  if (!metrics) return null;
 
   const handleNext = () => {
     if (slide < 2) setSlide(slide + 1);

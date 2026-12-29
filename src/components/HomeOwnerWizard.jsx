@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import NumberInput from './ui/NumberInput';
 
 function HomeownerWizard({ isOpen, onClose, onSave }) {
   const [propertyName, setPropertyName] = useState('');
@@ -13,11 +14,6 @@ function HomeownerWizard({ isOpen, onClose, onSave }) {
   const [monthlyPayment, setMonthlyPayment] = useState('');
 
   if (!isOpen) return null;
-
-  const handleNumberChange = (setter) => (e) => {
-    const cleanValue = e.target.value.replace(/,/g, '');
-    if (!isNaN(cleanValue)) setter(cleanValue);
-  };
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -69,7 +65,7 @@ function HomeownerWizard({ isOpen, onClose, onSave }) {
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">1. Est. Property Value Today</label>
             <div className="relative mt-1">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-slate-400">$</span>
-              <input type="text" inputMode="decimal" value={homeValue === '' ? '' : Number(homeValue).toLocaleString('en-US')} onChange={handleNumberChange(setHomeValue)} className="w-full pl-8 p-3 bg-slate-50 border border-slate-200 rounded-xl font-black text-lg" required />
+              <NumberInput value={Number(homeValue) || 0} onChange={setHomeValue} className="w-full pl-8 p-3 bg-slate-50 border border-slate-200 rounded-xl font-black text-lg" required />
             </div>
           </div>
 
@@ -85,7 +81,7 @@ function HomeownerWizard({ isOpen, onClose, onSave }) {
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">2. Remaining Mortgage Balance</label>
                 <div className="relative mt-1">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-slate-400">$</span>
-                  <input type="text" inputMode="decimal" value={mortgageBalance === '' ? '' : Number(mortgageBalance).toLocaleString('en-US')} onChange={handleNumberChange(setMortgageBalance)} className="w-full pl-8 p-3 bg-white border border-slate-200 rounded-xl font-black text-lg" required />
+                  <NumberInput value={Number(mortgageBalance) || 0} onChange={setMortgageBalance} className="w-full pl-8 p-3 bg-white border border-slate-200 rounded-xl font-black text-lg" required />
                 </div>
               </div>
 
@@ -102,7 +98,7 @@ function HomeownerWizard({ isOpen, onClose, onSave }) {
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">4. Monthly Payment</label>
                   <div className="relative mt-1">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 font-black text-slate-400">$</span>
-                    <input type="text" inputMode="decimal" value={monthlyPayment === '' ? '' : Number(monthlyPayment).toLocaleString('en-US')} onChange={handleNumberChange(setMonthlyPayment)} className="w-full pl-8 p-3 bg-white border border-slate-200 rounded-xl font-black text-lg" placeholder="P&I + Escrow" required />
+                    <NumberInput value={Number(monthlyPayment) || 0} onChange={setMonthlyPayment} className="w-full pl-8 p-3 bg-white border border-slate-200 rounded-xl font-black text-lg" placeholder="P&I + Escrow" required />
                   </div>
                 </div>
               </div>

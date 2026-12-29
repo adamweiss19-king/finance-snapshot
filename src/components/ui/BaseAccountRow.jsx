@@ -1,5 +1,6 @@
 import React from 'react';
 import { APP_THEME } from '../../utils/theme';
+import NumberInput from './NumberInput';
 
 function BaseAccountRow({ 
   item, type, isClosingOut, contributions = [], planSnapshot = [], onUpdate, onRemove, isLocked, predictedBalance 
@@ -52,7 +53,7 @@ function BaseAccountRow({
             {isUnchanged && !isLocked && <span className="absolute right-2 top-2 text-amber-500 text-xs animate-pulse" title="Needs Update">🔴</span>}
             <div className="flex items-center">
               <span className={`text-lg font-black mr-1 ${isUnchanged && !isLocked ? 'text-amber-500' : theme.textHighlight}`}>$</span>
-              <input type="text" inputMode='decimal' disabled={isLocked} value={isUnchanged ? '' : item.balance.toLocaleString('en-US')} onChange={(e) => { const cleanValue = e.target.value.replace(/,/g, ''); onUpdate(item.id, 'balance', cleanValue === '' ? 0 : parseFloat(cleanValue) || 0); }} placeholder={Math.round(displayPrediction).toLocaleString('en-US')} className={`text-xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-opacity-60 disabled:opacity-100 ${isUnchanged && !isLocked ? 'text-amber-800 placeholder-amber-600/70' : theme.textHighlight}`} />
+              <NumberInput aria-label={`${item.name || 'Account'} final balance`} disabled={isLocked} value={isUnchanged ? 0 : item.balance} onChange={(value) => onUpdate(item.id, 'balance', value)} placeholder={Math.round(displayPrediction).toLocaleString('en-US')} className={`text-xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-opacity-60 disabled:opacity-100 ${isUnchanged && !isLocked ? 'text-amber-800 placeholder-amber-600/70' : theme.textHighlight}`} />
             </div>
           </div>
         </div>
@@ -72,7 +73,7 @@ function BaseAccountRow({
             <span className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${theme.textHighlight.replace('text-', 'text-opacity-50 text-')}`}>Starting Balance</span>
             <div className="flex items-center">
               <span className={`text-xl font-black mr-1 ${theme.textHighlight}`}>$</span>
-              <input type="text" inputMode='decimal' disabled={isLocked} value={item.balance === 0 ? '' : item.balance.toLocaleString('en-US')} onChange={(e) => { const cleanValue = e.target.value.replace(/,/g, ''); onUpdate(item.id, 'balance', cleanValue === '' ? 0 : parseFloat(cleanValue) || 0); }} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
+              <NumberInput aria-label={`${item.name || 'Account'} starting balance`} disabled={isLocked} value={item.balance} onChange={(value) => onUpdate(item.id, 'balance', value)} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
             </div>
           </div>
 
@@ -98,7 +99,7 @@ function BaseAccountRow({
             <div className={`flex justify-between items-center w-full ${!isAsset && 'mt-1'}`}>
               <span className="font-bold text-[10px] uppercase tracking-wider text-gray-500">{theme.rateLabel}</span>
               <div className="flex items-center gap-1">
-                <input type="number" inputMode='decimal' disabled={isLocked} value={item[isAsset ? 'growth' : 'interestRate'] === 0 ? '' : item[isAsset ? 'growth' : 'interestRate']} onChange={(e) => onUpdate(item.id, isAsset ? 'growth' : 'interestRate', parseFloat(e.target.value) || 0)} className="w-16 text-right bg-white border border-slate-200 rounded p-1 text-xs text-slate-700 font-bold shadow-sm focus:ring-0 disabled:cursor-not-allowed" placeholder="0" />
+                <NumberInput allowNegative aria-label={theme.rateLabel} disabled={isLocked} value={item[isAsset ? 'growth' : 'interestRate']} onChange={(value) => onUpdate(item.id, isAsset ? 'growth' : 'interestRate', value)} className="w-16 text-right bg-white border border-slate-200 rounded p-1 text-xs text-slate-700 font-bold shadow-sm focus:ring-0 disabled:cursor-not-allowed" placeholder="0" />
                 <span className="font-bold text-slate-400">%</span>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
 import CashFlowRow from './ui/CashFlowRow';
 
 const formatter = new Intl.NumberFormat('en-US', {
@@ -13,7 +13,10 @@ const CATEGORIES = [
 ];
 
 function SpendingManager({ data, setData, isLocked }) {
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addExpense = () => {
+    markAdded();
     setData([...data, { id: Date.now(), name: '', category: 'Housing/Rent', amount: 0, type: 'Mandatory' }]);
   };
 
@@ -41,7 +44,7 @@ function SpendingManager({ data, setData, isLocked }) {
       </div>
 
       {/* 2. SCROLLABLE LIST AREA */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden overflow-x-hidden max-h-[40vh] space-y-4 mb-6 pb-2 pr-1">
+      <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden overflow-x-hidden max-h-[40vh] space-y-4 mb-6 pb-2 pr-1">
           {data.map((expense) => (
           <CashFlowRow 
             key={expense.id}

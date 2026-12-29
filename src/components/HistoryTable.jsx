@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { lineUpItems } from '../utils/matchItem';
 
 // Formatters
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -56,28 +57,10 @@ function HistoryTable({ snapshots }) {
     };
   });
 
-  // Pre-calculate Micro rows (Find every unique item name across all years)
-  const extractUniqueItems = (dataType) => {
-    const uniqueNames = new Set();
-    years.forEach(year => {
-      const d = getYearData(year); // Use the new helper
-      (d[dataType] || []).forEach(item => {
-        if (item.name) uniqueNames.add(item.name);
-      });
-    });
-    return Array.from(uniqueNames);
-  };
-
-  const allIncomeNames = extractUniqueItems('incomeData');
-  const allAssetNames = extractUniqueItems('assetData');
-  const allDebtNames = extractUniqueItems('debtData');
-
-  // Helper to find a specific item's value in a specific year
-  const getItemValue = (year, dataType, itemName, valueField) => {
-    const d = getYearData(year); // Use the new helper
-    const item = (d[dataType] || []).find(i => i.name === itemName);
-    return item ? Number(item[valueField]) : 0;
-  };
+  // Micro rows: one per item, followed across years even if it was renamed
+  const incomeRows = lineUpItems(years, (y) => getYearData(y).incomeData, 'gross');
+  const assetRows = lineUpItems(years, (y) => getYearData(y).assetData, 'balance');
+  const debtRows = lineUpItems(years, (y) => getYearData(y).debtData, 'balance');
 
   return (
     <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mt-4 animate-fade-in">
@@ -172,11 +155,11 @@ function HistoryTable({ snapshots }) {
               <>
                 {/* 🟢 INCOME ZONE */}
                 <tr><td colSpan={years.length + 1} className="p-3 pt-8 pb-2 text-xs font-black uppercase text-emerald-700 tracking-widest bg-emerald-100/50 border-b-2 border-emerald-200">Income Streams</td></tr>
-                {allIncomeNames.map((name, index) => (
-                  <tr key={`inc-${name}`} className={`${index % 2 === 0 ? 'bg-emerald-50/30' : 'bg-emerald-50/70'} hover:bg-emerald-100 transition-colors text-sm`}>
+                {incomeRows.map(({ name, values }, index) => (
+                  <tr key={`inc-${index}`} className={`${index % 2 === 0 ? 'bg-emerald-50/30' : 'bg-emerald-50/70'} hover:bg-emerald-100 transition-colors text-sm`}>
                     <td className="p-3 border-b border-emerald-100/50 font-semibold text-emerald-800 pl-6">{name}</td>
                     {years.map(y => {
-                      const val = getItemValue(y, 'incomeData', name, 'gross');
+                      const val = values[y] || 0;
                       return <td key={y} className={`p-3 border-b border-emerald-100/50 border-l border-emerald-100/50 text-right ${val > 0 ? 'text-emerald-900 font-bold' : 'text-emerald-300'}`}>{val > 0 ? money.format(val) : '-'}</td>
                     })}
                   </tr>
@@ -184,11 +167,11 @@ function HistoryTable({ snapshots }) {
 
                 {/* 🔵 ASSET ZONE */}
                 <tr><td colSpan={years.length + 1} className="p-3 pt-8 pb-2 text-xs font-black uppercase text-blue-700 tracking-widest bg-blue-100/50 border-b-2 border-blue-200">Assets</td></tr>
-                {allAssetNames.map((name, index) => (
-                  <tr key={`ast-${name}`} className={`${index % 2 === 0 ? 'bg-blue-50/30' : 'bg-blue-50/70'} hover:bg-blue-100 transition-colors text-sm`}>
+                {assetRows.map(({ name, values }, index) => (
+                  <tr key={`ast-${index}`} className={`${index % 2 === 0 ? 'bg-blue-50/30' : 'bg-blue-50/70'} hover:bg-blue-100 transition-colors text-sm`}>
                     <td className="p-3 border-b border-blue-100/50 font-semibold text-blue-800 pl-6">{name}</td>
                     {years.map(y => {
-                      const val = getItemValue(y, 'assetData', name, 'balance');
+                      const val = values[y] || 0;
                       return <td key={y} className={`p-3 border-b border-blue-100/50 border-l border-blue-100/50 text-right ${val > 0 ? 'text-blue-900 font-bold' : 'text-blue-300'}`}>{val > 0 ? money.format(val) : '-'}</td>
                     })}
                   </tr>
@@ -196,11 +179,11 @@ function HistoryTable({ snapshots }) {
 
                 {/* 🔴 DEBT ZONE */}
                 <tr><td colSpan={years.length + 1} className="p-3 pt-8 pb-2 text-xs font-black uppercase text-red-700 tracking-widest bg-red-100/50 border-b-2 border-red-200">Liabilities</td></tr>
-                {allDebtNames.map((name, index) => (
-                  <tr key={`dbt-${name}`} className={`${index % 2 === 0 ? 'bg-red-50/30' : 'bg-red-50/70'} hover:bg-red-100 transition-colors text-sm`}>
+                {debtRows.map(({ name, values }, index) => (
+                  <tr key={`dbt-${index}`} className={`${index % 2 === 0 ? 'bg-red-50/30' : 'bg-red-50/70'} hover:bg-red-100 transition-colors text-sm`}>
                     <td className="p-3 border-b border-red-100/50 font-semibold text-red-800 pl-6">{name}</td>
                     {years.map(y => {
-                      const val = getItemValue(y, 'debtData', name, 'balance');
+                      const val = values[y] || 0;
                       return <td key={y} className={`p-3 border-b border-red-100/50 border-l border-red-100/50 text-right ${val > 0 ? 'text-red-900 font-bold' : 'text-red-300'}`}>{val > 0 ? money.format(val) : '-'}</td>
                     })}
                   </tr>

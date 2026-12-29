@@ -1,9 +1,12 @@
-import React from 'react';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
 import BaseAccountRow from './ui/BaseAccountRow';
 
 function AssetManager({ data, setData, isClosingOut, contributions, planSnapshot, isLocked, onOpenHomeWizard, projectedAssets }) {
   
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addAsset = () => {
+    markAdded();
     setData([...data, { id: Date.now(), name: '', bucket: 'Cash', category: '', balance: 0, growth: 0 }]);
   };
 
@@ -35,7 +38,7 @@ function AssetManager({ data, setData, isClosingOut, contributions, planSnapshot
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
+      <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
         {data.map((asset) => {
           // NEW: Find the specific math prediction for this asset
           const projection = (projectedAssets || []).find(p => p.id === asset.id);

@@ -1,5 +1,6 @@
 import React from 'react';
 import { APP_THEME } from '../../utils/theme';
+import NumberInput from './NumberInput';
 
 function CashFlowRow({ item, type, onUpdate, onRemove, isLocked }) {
   const theme = APP_THEME[type] || APP_THEME.spending;
@@ -23,7 +24,7 @@ function CashFlowRow({ item, type, onUpdate, onRemove, isLocked }) {
         <span className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${theme.textHighlight.replace('text-', 'text-opacity-50 text-')}`}>{isIncome ? 'Gross Annual' : 'Annual Amount'}</span>
         <div className="flex items-center">
           <span className={`text-xl font-black mr-1 ${theme.textHighlight}`}>$</span>
-          <input type="text" inputMode='decimal' disabled={isLocked} value={currentValue === 0 ? '' : currentValue.toLocaleString('en-US')} onChange={(e) => { const cleanValue = e.target.value.replace(/,/g, ''); onUpdate(item.id, valueField, cleanValue === '' ? 0 : parseFloat(cleanValue) || 0); }} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
+          <NumberInput aria-label={`${item.name || 'Item'} yearly amount`} disabled={isLocked} value={currentValue} onChange={(value) => onUpdate(item.id, valueField, value)} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
         </div>
       </div>
 
