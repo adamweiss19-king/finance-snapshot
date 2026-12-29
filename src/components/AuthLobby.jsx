@@ -71,7 +71,7 @@ export default function AuthLobby({ onGuest }) {
         </form>
 
         <p className="mt-6 text-xs text-slate-400 text-center">
-          Only you can open your snapshots by logging in. The person who runs this app has access to its database, so don't enter account numbers or passwords.
+          Your snapshots are saved under your login. The person who runs this app has access to its database, so don't enter account numbers or passwords.
         </p>
 
         {/* Status Message */}

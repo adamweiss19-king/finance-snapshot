@@ -92,6 +92,13 @@ describe('account storage', () => {
   });
 });
 
+it('leaves guest years alone when a demo does not exist', async () => {
+  db.user = null;
+  await saveSnapshot('2026', plan);
+  expect(await loadDemoProfileIntoStorage(undefined)).toBeNull();
+  expect((await getSnapshots())['2026'].plan).toEqual(plan);
+});
+
 it('renames a guest year without replacing another', async () => {
   db.user = null;
   await saveSnapshot('2026', plan);

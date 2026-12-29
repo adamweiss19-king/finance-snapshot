@@ -158,6 +158,7 @@ export const clearAllSnapshots = async () => {
 
 /** Loads a demo. An account that already has years is refused, because demo years would replace real ones. */
 export const loadDemoProfileIntoStorage = async (demoData) => {
+  if (!demoData) return null;
   try {
     const user = await getUser();
     if (!user) {
