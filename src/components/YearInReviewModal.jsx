@@ -8,7 +8,7 @@ function YearInReviewModal({ year, snap, onStartNextYear, onClose }) {
   const [slide, setSlide] = useState(0);
 
   const metrics = useMemo(() => {
-    if (!snap || !snap.actuals || !snap.plan) return null;
+    if (!snap?.actuals || !snap.plan?.assetData) return null;
 
     const plan = snap.plan;
     const actual = snap.actuals;
@@ -138,7 +138,7 @@ function YearInReviewModal({ year, snap, onStartNextYear, onClose }) {
             <div className="animate-fade-in text-center">
               <div className="text-6xl mb-6">🔮</div>
               <h3 className="text-3xl font-black text-slate-800 tracking-tight leading-tight mb-4">Time to build the blueprint.</h3>
-              <p className="text-slate-500 font-medium mb-8">Your actuals are locked in the vault. Let's take today's momentum and project it into next year.</p>
+              <p className="text-slate-500 font-medium mb-8">Your final numbers are saved. Let's take today's momentum and project it into next year.</p>
               <button onClick={() => { onClose(); onStartNextYear(); }} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg py-4 rounded-xl shadow-lg transition-all">➡️ Start {parseInt(year) + 1} Plan</button>
             </div>
           )}

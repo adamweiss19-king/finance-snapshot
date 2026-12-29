@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
-function WorkspaceLobby({ snapshots, onSelectYear, onCreateNew, onLoadProfile, onOpenHelp, onRenameYear, onDeleteYear }) {
+function WorkspaceLobby({ snapshots, onSelectYear, onCreateNew, onLoadProfile, onRenameYear, onDeleteYear }) {
   const [newYearInput, setNewYearInput] = useState(new Date().getFullYear().toString());
   const [isCreating, setIsCreating] = useState(false);
   const [deletingYear, setDeletingYear] = useState(null); 
