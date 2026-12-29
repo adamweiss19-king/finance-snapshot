@@ -28,7 +28,7 @@ A yearly money planner. You make a plan in January, check in a few times during 
 - `main` is the base for all new work. Never commit to it directly: one branch per task, `feature/<id>-short-name`, then a PR. Adam merges.
 - Before starting something new, run `git fetch origin` and branch from `origin/main`. A checked-out branch may already be merged.
 - **One session per task, each in its own worktree.** `.worktreeinclude` copies `.env.local` into it; run `npm install` there once. The dev server takes a free port on its own (`.claude/launch.json`).
-- **Check the "Touches" note in the backlog before running two tasks together.** Tasks that share a file go one after the other. `src/App.jsx` holds most of the app, so it is the usual clash.
+- **Check the "Touches" note in the backlog before running two tasks together.** Tasks that share a file go one after the other. `src/screens/Workspace.jsx` holds the open year and all saving, so it is the usual clash.
 - On a feature branch, edit `PRD.md` and the backlog files only through `/close-feature` or `/add-feature`. That keeps parallel branches from conflicting.
 - All sessions share one Supabase project. Two sessions must not change the database setup at the same time.
 
@@ -43,9 +43,11 @@ A yearly money planner. You make a plan in January, check in a few times during 
 ## Code
 
 - React 19, Vite, Tailwind 3, plain JavaScript. Supabase for login and storage. Hosted on Vercel.
-- `src/App.jsx` holds the state and screens; `src/utils/` has the maths (`projectionEngine`, `taxEngine`) and saving (`storageEngine`); `src/hooks/useFinancialState.js` holds one year's data.
+- `src/App.jsx` is only the login gate. `src/screens/Workspace.jsx` holds the years and every action on them; `PlanScreen` and `HistoryScreen` display them. `src/hooks/useFinancialState.js` holds the open year's data.
+- `src/utils/` has the logic, without React: `planTotals`, `projectionEngine`, `taxEngine`, `yearLogic` (starting and closing years) and `storageEngine` (saving). Tests sit next to each file.
 - A year is stored as `{ status, plan, actuals }` in one row per user per year.
 - Saving has two paths, guest and logged in. Check both when you touch it.
-- Before a PR: `npm run build` and `npm run lint`. Lint has 6 known errors (`fn4`); don't add more.
+- A new field on a year goes in `normalizeYear` (`yearLogic.js`), or it won't be loaded.
+- Before a PR: `npm run build`, `npm run lint` and `npm test`, all clean.
 - Keep the current look (white cards, slate and indigo, bold headings). Larger UI changes get a mockup first.
-- Changing a tax or contribution figure needs an IRS source noted next to it.
+- Tax and contribution figures live in `src/utils/taxTables.js`. Changing one needs its IRS source noted there.

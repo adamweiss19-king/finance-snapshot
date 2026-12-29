@@ -3,7 +3,7 @@ Finish a feature and open its PR.
 Usage: `/close-feature <id>`
 
 1. **Check the branch.** Must be the feature's own branch, not `main`. Run `git fetch origin` and confirm it isn't already merged. Look at `git status` so nothing is left behind.
-2. **Check it works.** Run `npm run build` and `npm run lint`, and walk through the changed screen in guest mode. If saving changed, check the logged-in path with a test account too. Report failures and stop; don't close broken work.
+2. **Check it works.** Run `npm run build`, `npm run lint` and `npm test`, and walk through the changed screen in guest mode. If saving changed, check the logged-in path with a test account too. Report failures and stop; don't close broken work.
 3. **Move the backlog entry** from `BACKLOG.md` to `BACKLOG-DONE.md` with the date and what shipped. If part is still open, leave a shorter entry behind saying only that.
 4. **Update `PRD.md`.** Fix the §5 bullet if what we built differs from it. For §6 questions this answered, confirm the answer with Adam, put it where it belongs and delete the question.
 5. **Catch loose ideas.** Look back through the conversation for anything parked ("later", "not now") or left out of scope. Propose each through `/add-feature`, or say there were none.
