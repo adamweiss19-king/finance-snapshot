@@ -25,7 +25,7 @@ Finance Snapshot helps you make one money plan at the start of the year and stic
 
 ## 3. Who it's for
 
-Adam, on real numbers. It isn't being built for other people right now, so onboarding, marketing and legal pages wait. Login stays, because it's what keeps the data private.
+Adam, on real numbers. Friends can make an account and use it too, but their needs don't drive what gets built. Onboarding, marketing and legal pages wait. Keeping each person's data separate doesn't: that has to be proven before a friend joins.
 
 ## 4. The year
 
@@ -51,7 +51,7 @@ Income, asset, debt and spending entry · tax estimate · contribution limit war
 - **ck1** Ticked tasks are saved with the year.
 - **pl1** Tax brackets and contribution limits are stored per year. The app uses the plan's own year and says so when it has to fall back to older figures.
 - **fn2** Changes save on their own, with a clear "saved" or "not saved" state.
-- **fn3** Each person can only reach their own rows, confirmed by a test with two accounts. The app stops printing its settings to the browser console, and any wording about encryption matches what it really does. New sign-ups are closed.
+- **fn3** Each person can only reach their own rows, confirmed by a test with two accounts. The app stops printing its settings to the browser console, and any wording about encryption matches what it really does. Sign-ups stay open.
 - **fn6** Typing and editing behave: the cursor stays put, renaming an item keeps the same record, and a new item is brought into view.
 - **fn7** Summaries say what they're summing, and nothing raises an alarm before there's data.
 - **fn4** Lint is clean, and the tax, projection and saving code has tests.

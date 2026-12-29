@@ -15,7 +15,7 @@ Fix what exists before adding anything.
 - [ ] **fn2** · Autosave with a visible status. Replaces the Save button code that rewrites the focused element's HTML; if nothing is focused it wipes the page, which may affect Safari (untested). New years also aren't stored until the first save. **Touches:** `App.jsx`, `storageEngine`
 - [ ] **ck1** · Save ticked tasks and the chosen day of the month. Both reset when you leave the page. **Touches:** `ActionChecklist`, `useFinancialState`, `App.jsx`
 - [ ] **pl1** · Tax figures by year. Brackets and limits are fixed at 2024 values; add 2025-2027 from IRS sources. Also Head of Household and Married Filing Separately use Single brackets, and Social Security tax has no income cap. **Touches:** `taxEngine`, `AssetContributionManager`
-- [ ] **fn3** · Privacy check. Signed-out access is refused (checked 2026-12-28); still to test that one account can't read another's rows, and to save the database rules in the repo. Remove the settings log in `supabaseClient`. Fix the "securely encrypt" wording on the login page, and hide the Google button (not enabled in Supabase). Adam turns off new sign-ups in Supabase once his account exists. **Touches:** `supabaseClient`, `AuthLobby`
+- [ ] **fn3** · Privacy check. Signed-out access is refused (checked 2026-12-28); still to test that one account can't read another's rows (must pass before any friend joins), and to save the database rules in the repo. Remove the settings log in `supabaseClient`. Fix the "securely encrypt" wording on the login page, and hide the Google button (not enabled in Supabase). **Touches:** `supabaseClient`, `AuthLobby`
 
 **Then: tidy up**
 - [ ] **fn6** · Entry fixes: cursor jumping on backspace, renaming an item creating a new record, jumping to a newly added item, tab order. Recheck each first; the roadmap has some marked both fixed and open. **Touches:** entry rows in `components/ui`, `App.jsx`
@@ -62,8 +62,8 @@ From the Notion roadmap, with overlapping items combined. Adam picks; picked ite
 - [ ] **fn8** · Phone layout.
 - [ ] **fn10** · Faster first load.
 
-**Parked while this is just for Adam**
-- [ ] **fn9** · Privacy policy and terms. Needed before inviting anyone.
+**Parked while this is mainly for Adam**
+- [ ] **fn9** · Privacy policy and terms. Worth a short version before friends put real numbers in.
 - [ ] **fn11** · A public page on why to use this.
 
 **Suggest dropping:** user leaderboard (doesn't fit private finances), and moving Tailwind classes into a separate file (no benefit you'd notice).
