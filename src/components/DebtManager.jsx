@@ -1,8 +1,11 @@
-import React from 'react';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
 import BaseAccountRow from './ui/BaseAccountRow';
 
 function DebtManager({ data, setData, isClosingOut, contributions, planSnapshot, isLocked, projectedDebts }) {
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addDebt = () => {
+    markAdded();
     setData([...data, { id: Date.now(), name: '', balance: 0, interestRate: 0 }]);
   };
 
@@ -23,7 +26,7 @@ return (
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
+      <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
         {data.map((debt) => {
           // NEW: Find the specific math prediction for this debt
           const projection = (projectedDebts || []).find(p => p.id === debt.id);

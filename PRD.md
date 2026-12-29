@@ -25,16 +25,16 @@ Finance Snapshot helps you make one money plan at the start of the year and stic
 
 ## 3. Who it's for
 
-Adam, on real numbers. It isn't being built for other people right now, so onboarding, marketing and legal pages wait. Login stays, because it's what keeps the data private.
+Adam, on real numbers. Friends can make an account and use it too, but their needs don't drive what gets built. Onboarding, marketing and legal pages wait. Keeping each person's data separate doesn't: that has to be proven before a friend joins.
 
 ## 4. The year
 
 | When | What you do | State today |
 |---|---|---|
 | January | Record balances and income, allocate until $0 is unassigned | Works |
-| During the year | Tick off transfers, update balances, compare with the plan | **Mostly missing.** Ticks aren't saved and there is no check-in |
-| December | Enter final balances, close, review | **Broken**, see `yr1` |
-| Next January | Start from last year's real balances | Depends on close-out working |
+| During the year | Tick off transfers, update balances, compare with the plan | **Mostly missing.** Ticks are saved, but there is no check-in |
+| December | Enter final balances, close, review | Works |
+| Next January | Start from last year's real balances | Works. If last year isn't closed yet, starts from its projected balances, marked as estimates |
 
 ## 5. Features
 
@@ -44,14 +44,14 @@ Income, asset, debt and spending entry · tax estimate · contribution limit war
 
 ### Milestone 1: Back to standard
 
-*Fix what's already there before adding anything. Done when Adam can close 2026, plan 2027 and trust that it's saved.*
+*Fix what's already there before adding anything. Built, except for running the two-account test in `fn3`.*
 
 - **fn1** Saving a year keeps both its plan and its actuals, and the saved size doesn't grow with each save.
-- **yr1** Closing a year keeps every other year on screen, shows the year in review, and starts the next year from the closing balances.
+- **yr1** Closing a year keeps every other year on screen, shows the year in review, and starts the next year from the closing balances. A year started while the last one is still open uses its projected December 31 balances, marked as estimates.
 - **ck1** Ticked tasks are saved with the year.
 - **pl1** Tax brackets and contribution limits are stored per year. The app uses the plan's own year and says so when it has to fall back to older figures.
-- **fn2** Changes save on their own, with a clear "saved" or "not saved" state.
-- **fn3** Each person can only reach their own rows, confirmed by a test with two accounts. The app stops printing its settings to the browser console, and any wording about encryption matches what it really does. New sign-ups are closed.
+- **fn2** A Save button with a clear saved, unsaved or failed state, and a warning before unsaved changes are lost.
+- **fn3** Each person can only reach their own rows, confirmed by a test with two accounts. The app stops printing its settings to the browser console, and any wording about encryption matches what it really does. Sign-ups stay open.
 - **fn6** Typing and editing behave: the cursor stays put, renaming an item keeps the same record, and a new item is brought into view.
 - **fn7** Summaries say what they're summing, and nothing raises an alarm before there's data.
 - **fn4** Lint is clean, and the tax, projection and saving code has tests.

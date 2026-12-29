@@ -1,6 +1,7 @@
 import React from 'react';
 import { APP_THEME } from '../../utils/theme';
 import Tooltip from './Tooltip';
+import NumberInput from './NumberInput';
 
 function ContributionRow({ item, type, linkOptions = [], onUpdate, onRemove, onCreateLinked, isLocked }) {
   const theme = APP_THEME[type];
@@ -27,7 +28,7 @@ function ContributionRow({ item, type, linkOptions = [], onUpdate, onRemove, onC
         <span className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${theme.textHighlight.replace('text-', 'text-opacity-50 text-')}`}>Amount</span>
         <div className="flex items-center">
           <span className={`text-xl font-black mr-1 ${theme.textHighlight}`}>$</span>
-          <input type="text" inputMode='decimal' disabled={isLocked} value={item.amount === 0 ? '' : item.amount.toLocaleString('en-US')} onChange={(e) => { const cleanValue = e.target.value.replace(/,/g, ''); onUpdate(item.id, 'amount', cleanValue === '' ? 0 : parseFloat(cleanValue) || 0); }} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
+          <NumberInput aria-label={`${item.name || 'Item'} yearly amount`} disabled={isLocked} value={item.amount} onChange={(value) => onUpdate(item.id, 'amount', value)} placeholder="0" className={`text-2xl font-black w-full border-none p-0 focus:ring-0 bg-transparent placeholder-gray-200 disabled:cursor-not-allowed ${theme.textHighlight}`} />
         </div>
       </div>
 

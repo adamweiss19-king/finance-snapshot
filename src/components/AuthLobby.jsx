@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-
-
-export default function AuthLobby({ onGoBack, onGuest }) { // <-- Add onGuest here 
+export default function AuthLobby({ onGuest }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -15,23 +13,16 @@ export default function AuthLobby({ onGoBack, onGuest }) { // <-- Add onGuest he
     setLoading(true);
     setMessage('');
 
-    // This is the magic Supabase call!
-    const { error } = isSignUp
+    const { data, error } = isSignUp
       ? await supabase.auth.signUp({ email, password })
       : await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       setMessage(`❌ ${error.message}`);
     } else {
-      setMessage(isSignUp ? '✅ Check your email to confirm!' : '✅ Welcome back!');
+      setMessage(data.session ? '✅ Welcome!' : '✅ Check your email to confirm!');
     }
     setLoading(false);
-  };
-
-  // The Engine for Google (It really is just one line!)
-  const handleGoogleAuth = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
-    if (error) setMessage(`❌ ${error.message}`);
   };
 
   return (
@@ -40,23 +31,8 @@ export default function AuthLobby({ onGoBack, onGuest }) { // <-- Add onGuest he
         <div className="text-center mb-8">
           <h1 className="text-3xl font-black text-slate-800">FinShot</h1>
           <p className="text-slate-500 font-medium mt-2">
-            Create a free account to securely encrypt and save your financial snapshots to the cloud.
+            Create a free account to save your snapshots and open them on any device.
           </p>
-        </div>
-
-        {/* The Google Button */}
-        <button 
-          onClick={handleGoogleAuth}
-          className="w-full bg-white border-2 border-slate-200 text-slate-700 font-bold py-3 rounded-xl mb-6 hover:bg-slate-50 hover:border-indigo-300 transition flex justify-center items-center gap-2"
-        >
-          <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
-          Continue with Google
-        </button>
-
-        <div className="flex items-center gap-4 mb-6">
-          <div className="flex-1 h-px bg-slate-200"></div>
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">or email</span>
-          <div className="flex-1 h-px bg-slate-200"></div>
         </div>
 
         {/* The Email Form */}
@@ -93,6 +69,10 @@ export default function AuthLobby({ onGoBack, onGuest }) { // <-- Add onGuest he
             </button>
           </div>
         </form>
+
+        <p className="mt-6 text-xs text-slate-400 text-center">
+          Your snapshots are saved under your login. The person who runs this app has access to its database, so don't enter account numbers or passwords.
+        </p>
 
         {/* Status Message */}
         {message && (

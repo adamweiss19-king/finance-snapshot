@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { demoProfiles } from '../utils/demoProfiles';
 
-function WorkspaceLobby({ snapshots, onSelectYear, onCreateNew, onLoadProfile, onOpenHelp, onRenameYear, onDeleteYear }) {
+function WorkspaceLobby({ snapshots, onSelectYear, onCreateNew, onLoadProfile, onRenameYear, onDeleteYear }) {
   const [newYearInput, setNewYearInput] = useState(new Date().getFullYear().toString());
   const [isCreating, setIsCreating] = useState(false);
   const [deletingYear, setDeletingYear] = useState(null); 
@@ -138,7 +139,7 @@ function WorkspaceLobby({ snapshots, onSelectYear, onCreateNew, onLoadProfile, o
             <p className="text-indigo-700 text-sm mt-1">Instantly load realistic, multi-year profiles to see how the engine works.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {['singleNewHire', 'singleMidCareer', 'familyMidCareer', 'complexEdgeCase'].map(profile => (
+            {Object.keys(demoProfiles).map(profile => (
               <button key={profile} onClick={() => onLoadProfile(profile)} className="bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-all capitalize">
                 {profile.replace(/([A-Z])/g, ' $1')}
               </button>

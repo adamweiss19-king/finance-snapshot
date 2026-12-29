@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
 import ContributionRow from './ui/ContributionRow';
 
 const formatter = new Intl.NumberFormat('en-US', {
@@ -6,7 +6,10 @@ const formatter = new Intl.NumberFormat('en-US', {
 });
 
 function DebtContributionManager({ data, setData, debts, onCreateLinkedDebt, isLocked }) {
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addContribution = () => {
+    markAdded();
     // Default to 'new' so the button appears immediately
     setData([...data, { id: Date.now(), name: '', amount: 0, type: 'Mandatory', linkedId: 'new' }]);
   };
@@ -28,7 +31,7 @@ return (
         <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold">Cash to Liabilities</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
+      <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
         {data.map((item) => (
           <ContributionRow 
             key={item.id} item={item} type="debt" linkOptions={debts}

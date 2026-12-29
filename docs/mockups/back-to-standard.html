@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Back to standard review</title>
+<meta name="claude:search" content="A review page for ten repairs to a yearly money planner. Each repair shows what happens today, what will happen after, and in most cases a clickable mockup in the app's own card style, including a four-step year close-out. The reader marks each one Do it, Change it or Skip, adds a note, and copies the answers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#1e293b;--soft:#475569;--line:#dbe2ea;--in:#4f46e5;--gr:#047857;--rd:#b91c1c;--am:#b45309}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;font-weight:900}h3{font-size:20px;line-height:1.25;font-weight:800}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.top{background:#312e81;color:#fff}.top p{max-width:62ch;margin-top:14px;font-size:17px}
+.sec{border-top:1px solid var(--line)}.sec>.in>p{color:var(--soft);margin-top:6px;max-width:66ch}
+.item{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 36px;padding:30px 0;border-top:1px solid var(--line)}
+.item:first-of-type{margin-top:22px}.item.solo{grid-template-columns:minmax(0,1fr)}
+.item dl{margin:12px 0 0}dt{font-weight:800;font-size:14px}dd{margin:0 0 10px;color:var(--soft)}dt.now{color:var(--rd)}dt.aft{color:var(--gr)}
+.id{font-size:14px;color:var(--soft);font-weight:600}
+button{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a5b4fc;outline-offset:1px}
+.pri{background:var(--in);border-color:var(--in);color:#fff}.dng{background:#dc2626;border-color:#dc2626;color:#fff}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+input,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #b6c2d1;border-radius:10px;padding:9px 12px;width:100%;min-height:44px}
+.note{margin-top:8px}.ask{background:#eef2ff;border-radius:14px;padding:14px 16px;margin-top:10px}.ask b{display:block}
+.mock{background:#f8fafc;border:1px solid var(--line);border-radius:22px;padding:18px;align-self:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 3px #0f172a14}
+.bar{background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .st{font-weight:700;font-size:15px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps i{height:7px;border-radius:9px;flex:1;background:#dbe2ea}.steps i.on{background:var(--in)}
+.accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.accts small,.mut{color:var(--soft);font-size:14px}.accts .warn{border-color:#f59e0b;background:#fffbeb}
+.big{font-size:30px;font-weight:900;line-height:1.1}.good{color:var(--gr)}.bad{color:var(--rd)}
+.mo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mo button{padding:4px 10px;min-width:54px;font-size:14px}.mo button[aria-pressed=true]{background:#047857;border-color:#047857;color:#fff}
+.cmp{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1fr;gap:9px 12px;align-items:baseline}.cmp b:nth-child(3n+3){color:var(--in)}
+ul{margin:10px 0 0;padding-left:20px;color:var(--soft)}
+.end{background:#312e81;color:#fff}.end textarea{min-height:210px;margin:14px 0;font-size:15px}.end .mut{color:#e0e7ff}
+@media(max-width:760px){.item{grid-template-columns:minmax(0,1fr)}.mock{padding:12px;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band top"><div class="in"><h1>Back to standard: what gets fixed</h1>
+<p>Ten repairs to things the app already has. Nothing here adds a new feature; where I think an item crosses that line, it says so.</p>
+<p>Click through the mockups, choose Do it, Change it or Skip for each, then copy your answers from the bottom into our chat. All numbers are samples.</p></div></header>
+<main id="main"></main>
+<section class="band end"><div class="in"><h2>Your answers</h2><p class="mut" id="count" style="margin-top:6px"></p>
+<textarea id="out" readonly aria-label="Your answers as text"></textarea><button class="pri" id="copy">Copy answers</button></div></section>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const groups=[
+['Broken: needed to close 2026 and plan 2027','I reproduced each of these while testing the app.',[
+ {id:'fn1',t:'Saving keeps your plan',now:'When you’re logged in, closing a year erases that year’s plan. Each save also stores a copy of the last one inside it, so the saved file balloons.',aft:'Every save keeps both the plan and the final numbers, at a steady size. I’ll check whether your existing saves need repair, and ask before changing them.'},
+ {id:'yr1',t:'Closing out a year',now:'After you confirm, the year picker goes blank and the year in review never opens. 2027 can’t pick up your balances until you reload.',aft:'The four steps in this mockup run start to finish. Click through it.',m:'close',ask:['If you start 2027 before closing 2026, what should it start from?',['Projected Dec 31 balances, marked as estimates (my pick)','Make me close 2026 first']]},
+ {id:'ck1',t:'Ticked tasks stay ticked',now:'Ticks and the day of the month reset as soon as you leave the page.',aft:'Both are saved with the year.',m:'ticks'},
+ {id:'fn2',t:'Saving you can trust',now:'Nothing tells you when changes are unsaved, a new year isn’t stored until you press Save, and the Save button’s code can blank the page in some cases.',aft:'The bar shows whether your changes are saved, new years are stored right away, and you’re warned before leaving with unsaved work.',m:'save',ask:['Keep the Save button, or save automatically?',['Keep the button for now (my pick: autosave is a feature)','Save automatically']]}]],
+['Out of date','The app would plan 2027 with old tax rules.',[
+ {id:'pl1',t:'Tax figures match the plan’s year',now:'Every year uses 2024 brackets and limits. Head of Household and Married Filing Separately are taxed as Single, and Social Security tax never hits its cap.',aft:'Each plan uses its own year’s figures. If a year isn’t published yet, the app says which year it’s using.',m:'tax'}]],
+['Annoying','Small things that get in the way while you type.',[
+ {id:'fn6',t:'Typing and editing behave',now:'You can’t type cents (the dot disappears), and the cursor can jump when a comma moves. New accounts land out of sight at the bottom of the list. Renaming an account makes reports treat it as a different one, and renaming a year fails in guest mode.',aft:'All five are fixed, and nothing looks different.',m:'type'},
+ {id:'fn7',t:'No alarm on an empty year',now:'A brand new year opens with a red “below 3-month minimum” warning before you’ve entered anything. “Liquid Investments” sounds like what you own, but it’s what you plan to add.',aft:'The emergency fund stays neutral until there’s something to measure, and the label says what it counts.',m:'empty'}]],
+['Behind the scenes','No visible change apart from the login page.',[
+ {id:'fn3',t:'Login and privacy check',now:'Signed-out visitors can’t read your data, but I haven’t tested whether one account can reach another’s. The Google button doesn’t work, and the login page promises more encryption than there is.',aft:'Proven with two throwaway accounts before any friends join. Sign-ups stay open, the Google button is hidden and the wording is corrected.'},
+ {id:'fn4',t:'Automatic checks on the math',now:'Nothing tests the tax, projection or saving code, and the code checker reports six errors.',aft:'Tests catch it if a later change breaks your numbers, and the errors are cleared.'},
+ {id:'fn5',t:'Split up the one big file',now:'Most of the app is one 919-line file, so two sessions often can’t work at the same time.',aft:'One file per screen, with nothing changed for you. I’d do this last. It can also wait, since nothing is broken without it.'}]]];
+const items=groups.flatMap(g=>g[2]),S={pick:{},ask:{},note:{},step:0,ticks:{Jan:1,Feb:1,Mar:1},sv:0,typed:'',acc:0,
+ bal:[24300,29800,6000,4650]};
+const A=[['Checking',22000,22000],['Brokerage',18000,31260],['College fund',6000,12420],['Car loan',9000,4650]],net=a=>a[0]+a[1]+a[2]-a[3];
+const M={
+close(){const n=S.step,b=S.bal,same=A.map((a,i)=>i).filter(i=>b[i]===A[i][1]),act=net(b),plan=net(A.map(a=>a[2])),d=act-plan;
+ const st='<div class="steps" aria-hidden="true">'+[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</div>';
+ return st+[()=>`<h3>Final 2026 balances</h3><p class="mut">Enter what each account holds on December 31.</p><div class="accts">${A.map((a,i)=>`<div class="card ${b[i]===a[1]?'warn':''}"><b>${a[0]}</b><br><small>Jan 1: ${usd(a[1])}<br>Plan: ${usd(a[2])}</small><input id="b${i}" inputmode="numeric" aria-label="${a[0]} final balance" value="${b[i].toLocaleString('en-US')}">${b[i]===a[1]?'<small>Same as January. Needs an update?</small>':''}</div>`).join('')}</div><button class="dng" data-go="next">Close out 2026</button>`,
+ ()=>`<h3>Did you mean to leave these?</h3><p class="mut">These balances haven’t changed since January 1.</p><div class="accts">${same.map(i=>`<div class="card warn"><b>${A[i][0]}</b><br>${usd(b[i])}</div>`).join('')}</div><div class="pick"><button data-go="0">Go back and fix</button><button class="pri" data-go="2">They’re right, close it</button></div>`,
+ ()=>`<h3>2026 in review</h3><div class="accts"><div class="card"><small>Planned net worth</small><div class="big">${usd(plan)}</div></div><div class="card"><small>Actual net worth</small><div class="big">${usd(act)}</div></div></div><p>You finished <b class="${d<0?'bad':'good'}">${usd(Math.abs(d))} ${d<0?'below':'above'}</b> your plan.</p><p class="mut">2026 is locked, with the plan and the final numbers both kept.</p><div class="pick"><button class="pri" data-go="3">Start 2027</button></div>`,
+ ()=>`<h3>2027 plan, day one</h3><p class="mut">Starting balances carried over from your 2026 close-out. 2026 stays in the year picker.</p><div class="accts">${A.map((a,i)=>`<div class="card"><b>${a[0]}</b><br><small>Jan 1, 2027</small><div class="big" style="font-size:22px">${usd(b[i])}</div></div>`).join('')}</div><button data-go="0">Run it again</button>`][n]()},
+ticks(){const m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),c=m.filter(x=>S.ticks[x]).length;
+ return `<div class="card"><h3>Transfer to Brokerage</h3><p class="mut">$1,000 a month, on the 15th</p><div class="mo">${m.map(x=>`<button data-tick="${x}" aria-pressed="${!!S.ticks[x]}">${x}</button>`).join('')}</div><p style="margin-top:10px"><b>${c} of 12</b> done, ${usd(c*1000)} moved</p></div>`},
+save(){const s=[['All changes saved','Pretend to edit a balance','edit'],['Unsaved changes','Save changes','save']][S.sv];
+ return `<div class="bar"><b>2026 Snapshot</b><span class="st" role="status" style="color:${S.sv?'#fcd34d':'#6ee7b7'}">${s[0]}</span></div><div class="pick"><button class="${S.sv?'pri':''}" data-sv="${1-S.sv}">${s[1]}</button></div>`},
+tax(){return `<div class="card"><div class="cmp"><span></span><span class="mut">App today (2024)</span><span class="mut">2027</span><span>Standard deduction, single</span><b>$14,600</b><b>$16,600</b><span>Standard deduction, joint</span><b>$29,200</b><b>$33,200</b><span>401(k) limit, under 50</span><b>$23,000</b><b>$25,500</b><span>IRA limit, under 50</span><b>$7,000</b><b>$7,500</b></div></div><p class="mut" style="margin-top:10px">The 2027 deductions come from the IRS announcement. The 401(k) and IRA limits come from secondary sites, so I’ll confirm every figure against IRS documents before it goes in.</p>`},
+type(){return `<div class="card"><b>Checking</b><p class="mut">Try cents, or edit the middle of the number.</p><input id="money" inputmode="decimal" aria-label="Sample balance" placeholder="0" value="${S.typed||'22,000.50'}"><p class="mut" style="margin-top:8px">Commas tidy themselves when you click away, so the cursor never moves while you type.</p></div>`},
+empty(){return `<div class="card" style="background:#f1f5f9"><h3>Emergency fund</h3><p class="mut">Add your savings and required spending to see how many months you’re covered for.</p></div><div class="card" style="margin-top:10px;background:#f0f9ff"><b>Planned new investments</b><div class="big">$0</div><small class="mut">Was “Liquid Investments”</small></div>`}};
+$('#main').innerHTML=groups.map(g=>`<section class="band sec"><div class="in"><h2>${g[0]}</h2><p>${g[1]}</p>${g[2].map(i=>`<article class="item ${i.m?'':'solo'}"><div><h3>${i.t} <span class="id">${i.id}</span></h3><dl><dt class="now">Today</dt><dd>${i.now}</dd><dt class="aft">After</dt><dd>${i.aft}</dd></dl>${i.ask?`<div class="ask"><b>${i.ask[0]}</b><div class="pick">${i.ask[1].map((o,k)=>`<button data-ask="${i.id}" data-v="${k}">${o}</button>`).join('')}</div></div>`:''}<div class="pick" role="group" aria-label="Decision for ${i.t}">${['Do it','Change it','Skip'].map(o=>`<button data-pick="${i.id}" data-v="${o}">${o}</button>`).join('')}</div><input class="note" id="n-${i.id}" placeholder="Note (optional)" aria-label="Note on ${i.t}"></div>${i.m?`<div class="mock" id="m-${i.m}"></div>`:''}</article>`).join('')}</div></section>`).join('');
+const draw=k=>{$('#m-'+k).innerHTML=M[k]()};
+const sync=()=>{document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',S.pick[b.dataset.pick]===b.dataset.v));
+ document.querySelectorAll('[data-ask]').forEach(b=>b.setAttribute('aria-pressed',S.ask[b.dataset.ask]===b.dataset.v));
+ const n=items.filter(i=>S.pick[i.id]).length;$('#count').textContent=`${n} of ${items.length} decided. Anything left blank, I’ll ask about.`;
+ $('#out').value='Back to standard review:\n'+items.map(i=>`- ${i.id} ${i.t}: ${S.pick[i.id]||'undecided'}${i.ask&&S.ask[i.id]?` | ${i.ask[0]} ${i.ask[1][S.ask[i.id]].replace(/ \(my pick.*\)/,'')}`:''}${S.note[i.id]?` | Note: ${S.note[i.id]}`:''}`).join('\n');
+ try{localStorage.setItem('bts1',JSON.stringify({pick:S.pick,ask:S.ask,note:S.note}))}catch{}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pick)S.pick[d.pick]=S.pick[d.pick]===d.v?undefined:d.v;
+ if(d.ask)S.ask[d.ask]=S.ask[d.ask]===d.v?undefined:d.v;
+ if(d.go){S.step=d.go==='next'?(S.bal.some((v,i)=>v===A[i][1])?1:2):+d.go;draw('close')}
+ if(d.tick){S.ticks[d.tick]=!S.ticks[d.tick];draw('ticks');$(`[data-tick=${d.tick}]`).focus()}
+ if(d.sv){S.sv=+d.sv;draw('save');$('[data-sv]').focus()}
+ if(b.id==='copy'){const t=$('#out'),done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy answers',1800)};const fb=()=>{t.focus();t.select();b.textContent='Selected: press Ctrl+C'};navigator.clipboard?navigator.clipboard.writeText(t.value).then(done,fb):fb()}
+ sync()});
+document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('n-')){S.note[i.slice(2)]=e.target.value;sync()}});
+document.addEventListener('change',e=>{const i=e.target.id,v=parseFloat(e.target.value.replace(/[^\d.]/g,''))||0;
+ if(/^b\d$/.test(i)){S.bal[+i[1]]=v;setTimeout(()=>{if($('#'+i))draw('close')},150)}
+ if(i==='money'){S.typed=v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});e.target.value=S.typed}});
+const boot=d=>{let o={};try{o=JSON.parse(localStorage.getItem('bts1')||'{}')}catch{}Object.assign(S,o,d||{});S.pick||={};S.ask||={};S.note||={};
+ Object.keys(M).forEach(draw);items.forEach(i=>{$('#n-'+i.id).value=S.note[i.id]||''});sync()};
+window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script></body></html>

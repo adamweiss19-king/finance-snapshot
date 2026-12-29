@@ -1,214 +1,184 @@
-// utils/storageEngine.js
+// Saves and loads years. Guests are stored in this browser; accounts in the
+// Supabase `workspaces` table, one row per user per year.
+// A year is always { status: 'open' | 'closed', plan, actuals }.
 
-const STORAGE_KEY = 'wealth_visualizer_snapshots_v2'; 
-
-import { supabase } from './supabaseClient';
 import CryptoJS from 'crypto-js';
+import { supabase } from './supabaseClient';
 
+export const STORAGE_KEY = 'wealth_visualizer_snapshots_v2';
+
+// This key ships inside the public app, so scrambling only hides rows from a
+// casual look at the database. Privacy comes from login and the table's rules.
 const MASTER_KEY = import.meta.env.VITE_MASTER_KEY;
 
-// 🔒 THE SCRAMBLER
-const encryptData = (data) => {
-  const dataString = JSON.stringify(data);
-  const scrambled = CryptoJS.AES.encrypt(dataString, MASTER_KEY).toString();
-  // We wrap it in a JSON object so Supabase doesn't get confused
-  return { vault_data: scrambled }; 
+const hasContent = (value) => Boolean(value) && Object.keys(value).length > 0;
+
+export const encryptData = (data) => ({
+  vault_data: CryptoJS.AES.encrypt(JSON.stringify(data), MASTER_KEY).toString(),
+});
+
+// Rows saved before December 2026 can hold older copies of themselves inside
+// `vault_data`, and a closed year's plan may survive only in one of those
+// copies. Walk inward, newest first, until both halves are found.
+// Throws if a row can't be read, so a caller never mistakes it for an empty year.
+export const decryptData = (stored) => {
+  if (!stored) return null;
+
+  const year = { status: undefined, plan: null, actuals: null };
+  let layer = stored;
+  while (layer) {
+    const { vault_data: inner, ...own } = layer;
+    year.status ??= own.status;
+    if (!hasContent(year.plan) && hasContent(own.plan)) year.plan = own.plan;
+    if (!hasContent(year.actuals) && hasContent(own.actuals)) year.actuals = own.actuals;
+    if (!inner || (hasContent(year.plan) && hasContent(year.actuals))) break;
+    layer = JSON.parse(CryptoJS.AES.decrypt(inner, MASTER_KEY).toString(CryptoJS.enc.Utf8));
+  }
+  return { status: year.status || 'open', plan: year.plan || {}, actuals: year.actuals };
 };
 
-// 🔓 THE UNSCRAMBLER
-const decryptData = (encryptedObj) => {
-  if (!encryptedObj) return null;
-  
-  // Safety check: If it's old unencrypted data, just return it normally
-  if (!encryptedObj.vault_data) return encryptedObj; 
+const getUser = async () => {
+  // getSession reads the stored login; getUser would turn a dropped connection
+  // into "logged out" and send an account's save to guest storage.
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  return session?.user || null;
+};
 
+const readLocal = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+const writeLocal = (years) => localStorage.setItem(STORAGE_KEY, JSON.stringify(years));
+
+/** All saved years as { "2026": {...} }, or null if they couldn't be loaded. */
+export const getSnapshots = async () => {
   try {
-    const bytes = CryptoJS.AES.decrypt(encryptedObj.vault_data, MASTER_KEY);
-    return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+    const user = await getUser();
+    if (!user) return readLocal();
+
+    const { data, error } = await supabase
+      .from('workspaces')
+      .select('year, snapshot_data')
+      .eq('user_id', user.id);
+    if (error) throw error;
+
+    return Object.fromEntries((data || []).map((row) => [row.year, decryptData(row.snapshot_data)]));
   } catch (error) {
-    console.error("Vault Error: Could not decrypt data.", error);
+    console.error('Could not load saved years.', error);
     return null;
   }
 };
 
-// Retrieve all snapshots from Supabase and format them for React
-export const getSnapshots = async () => {
-  try {
-    // 1. Check who is currently logged in
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      const localData = localStorage.getItem(STORAGE_KEY);
-      return localData ? JSON.parse(localData) : {};
-    }
-
-    // 2. Fetch all workspace rowsma for this user
-    const { data, error } = await supabase
-      .from('workspaces')
-      .select('year, snapshot_data');
-
-    if (error) throw error;
-
-    // 3. The "Translation Trick": Convert the array of database rows 
-    // back into your single { "2024": {...}, "2025": {...} } object.
-    const formattedSnapshots = {};
-    if (data) {
-      data.forEach((row) => {
-        formattedSnapshots[row.year] = decryptData(row.snapshot_data);
-      });
-    }
-    
-    return formattedSnapshots;
-  } catch (error) {
-    console.error("Storage Engine Error: Failed to fetch snapshots.", error);
-    return {}; 
-  }
-};
-
-
+/** Saves one half of a year and keeps the other. Returns the saved year, or null on failure. */
 export const saveSnapshot = async (year, fullState, type = 'plan', status = 'open') => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getUser();
+    const merge = (existing) => ({ plan: {}, actuals: null, ...existing, [type]: fullState, status });
+
     if (!user) {
-      const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      let snapshotData = localData[year] || { status: status, plan: {}, actuals: null };
-      snapshotData[type] = fullState;
-      snapshotData.status = status;
-      
-      localData[year] = snapshotData;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(localData));
-      return snapshotData; // Return just the year we saved
+      const years = readLocal();
+      years[year] = merge(years[year]);
+      writeLocal(years);
+      return years[year];
     }
-    const { data: existingRow } = await supabase
+
+    const { data: row, error: readError } = await supabase
       .from('workspaces')
       .select('snapshot_data')
+      .eq('user_id', user.id)
       .eq('year', year)
-      .maybeSingle(); 
+      .maybeSingle();
+    if (readError) throw readError;
 
-    let snapshotData = existingRow?.snapshot_data || { status: status, plan: {}, actuals: null };
-    snapshotData[type] = fullState;
-    snapshotData.status = status;
-
+    const saved = merge(decryptData(row?.snapshot_data));
     const { error } = await supabase
       .from('workspaces')
-      .upsert({ user_id: user.id, year: year, snapshot_data: encryptData(snapshotData) }, 
-      { onConflict: 'user_id, year' });
-
+      .upsert({ user_id: user.id, year, snapshot_data: encryptData(saved) }, { onConflict: 'user_id, year' });
     if (error) throw error;
-
-    // SUSTAINABLE CHANGE: Return ONLY the data for the year we just saved
-    return snapshotData; 
-
+    return saved;
   } catch (error) {
-    console.error("Storage Engine Error: Failed to save snapshot.", error);
-    return null; // Return null so the UI knows the save failed
+    console.error('Could not save the year.', error);
+    return null;
   }
 };
 
-/// Delete a specific year's snapshot from Supabase
 export const deleteSnapshot = async (year) => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // 🕵️‍♂️ GUEST MODE FALLBACK
+    const user = await getUser();
     if (!user) {
-      const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      delete localData[year]; // Delete just this year
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(localData));
-      return true; // Tell App.jsx it worked
+      const years = readLocal();
+      delete years[year];
+      writeLocal(years);
+      return true;
     }
-
-    // ☁️ CLOUD MODE (Your existing code)
-    const { error } = await supabase
-      .from('workspaces')
-      .delete()
-      .eq('user_id', user.id)
-      .eq('year', year);
-
+    const { error } = await supabase.from('workspaces').delete().eq('user_id', user.id).eq('year', year);
     if (error) throw error;
     return true;
-
   } catch (error) {
-    console.error("Storage Engine Error: Failed to delete snapshot.", error);
-    return false; 
+    console.error('Could not delete the year.', error);
+    return false;
   }
 };
 
 export const renameSnapshot = async (oldYear, newYear) => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error("User must be logged in.");
-
-    // The 1-Step Update: Just change the year on the existing row!
+    const user = await getUser();
+    if (!user) {
+      const { [oldYear]: moved, ...rest } = readLocal();
+      if (!moved || rest[newYear]) return false;
+      writeLocal({ ...rest, [newYear]: moved });
+      return true;
+    }
     const { error } = await supabase
       .from('workspaces')
       .update({ year: newYear })
-      .eq('year', oldYear)
-      .eq('user_id', user.id); // Extra safety check to only touch this user's data
-
+      .eq('user_id', user.id)
+      .eq('year', oldYear);
     if (error) throw error;
     return true;
-    
   } catch (error) {
-    console.error("Storage Engine Error: Failed to rename.", error);
+    console.error('Could not rename the year.', error);
     return false;
   }
 };
 
 export const clearAllSnapshots = async () => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // 🕵️‍♂️ GUEST MODE FALLBACK
+    const user = await getUser();
     if (!user) {
-      localStorage.removeItem(STORAGE_KEY); // Nuke the entire key
+      localStorage.removeItem(STORAGE_KEY);
       return true;
     }
-
-    // ☁️ CLOUD MODE (Your existing code)
-    const { error } = await supabase
-      .from('workspaces')
-      .delete()
-      .eq('user_id', user.id); 
-
+    const { error } = await supabase.from('workspaces').delete().eq('user_id', user.id);
     if (error) throw error;
     return true;
-    
   } catch (error) {
-    console.error("Nuke failed:", error);
+    console.error('Could not delete the saved years.', error);
     return false;
   }
 };
 
+/** Loads a demo. An account that already has years is refused, because demo years would replace real ones. */
 export const loadDemoProfileIntoStorage = async (demoData) => {
+  if (!demoData) return null;
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // 🕵️‍♂️ GUEST/SANDBOX MODE FALLBACK
+    const user = await getUser();
     if (!user) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(demoData));
+      writeLocal(demoData);
       return demoData;
     }
 
-    // ☁️ CLOUD MODE: Encrypt and Batch Upload to Supabase
-    // 1. Convert the demoData object into an array of database rows
-    const rowsToInsert = Object.keys(demoData).map(year => {
-      return {
-        user_id: user.id,
-        year: year,
-        snapshot_data: encryptData(demoData[year]) // 🔒 Don't forget to scramble it!
-      };
-    });
+    const existing = await getSnapshots();
+    if (!existing || Object.keys(existing).length > 0) return null;
 
-    // 2. Upload all the years at once
-    const { error } = await supabase
-      .from('workspaces')
-      .upsert(rowsToInsert, { onConflict: 'user_id, year' });
-
+    const rows = Object.entries(demoData).map(([year, data]) => ({
+      user_id: user.id,
+      year,
+      snapshot_data: encryptData(data),
+    }));
+    const { error } = await supabase.from('workspaces').upsert(rows, { onConflict: 'user_id, year' });
     if (error) throw error;
     return demoData;
-
   } catch (error) {
-    console.error("Storage Engine Error: Failed to load demo profile.", error);
-    return false;
+    console.error('Could not load the demo.', error);
+    return null;
   }
 };

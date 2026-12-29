@@ -1,5 +1,3 @@
-import React, { useState } from 'react';
-
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 0,
 });
@@ -7,24 +5,20 @@ const formatter = new Intl.NumberFormat('en-US', {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-function ActionChecklist({ contributions, setContributions, debts, setDebts, foundationAssets, foundationDebts }) {
-  // Local state to track which specific steps (months/quarters) are checked off
-  const [completedSteps, setCompletedSteps] = useState({});
-
-  const toggleStep = (itemId, stepName) => {
-    const key = `${itemId}-${stepName}`;
-    setCompletedSteps(prev => ({ ...prev, [key]: !prev[key] }));
+function ActionChecklist({ contributions, setContributions, debts, setDebts, foundationAssets, foundationDebts, completedSteps, setCompletedSteps, isLocked }) {
+  const toggleStep = (key) => {
+    setCompletedSteps(prev => {
+      const { [key]: wasDone, ...rest } = prev;
+      return wasDone ? rest : { ...rest, [key]: true };
+    });
   };
 
-  const updateContribFreq = (id, freq) => {
-    setContributions(contributions.map(c => c.id === id ? { ...c, frequency: freq } : c));
+  const updateContribution = (id, field, value) => {
+    setContributions(contributions.map(c => c.id === id ? { ...c, [field]: value } : c));
   };
-  const updateDebtFreq = (id, freq) => {
-    setDebts(debts.map(d => d.id === id ? { ...d, frequency: freq } : d));
+  const updateDebt = (id, field, value) => {
+    setDebts(debts.map(d => d.id === id ? { ...d, [field]: value } : d));
   };
-
-  // Optional: Function to handle a "Day of Month" selector if you add it to your data model later
-  // For now, it's just a visual UI piece.
   
   const renderTask = (item, type, updateFn) => {
     const freq = item.frequency || 'Monthly'; 
@@ -46,8 +40,9 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
     // Determine what array of steps to map over based on frequency
     const trackingSteps = freq === 'Monthly' ? MONTHS : freq === 'Quarterly' ? QUARTERS : [];
     
-    // For One-Time tasks, use the main checkbox state
-    const isOneTimeCompleted = completedSteps[`${item.id}-onetime`];
+    // Investments and debts can share an id, so the type is part of the key
+    const stepKey = (step) => `${type}-${item.id}-${step}`;
+    const isOneTimeCompleted = completedSteps[stepKey('onetime')];
 
     return (
       <div key={item.id} className="p-4 bg-white border border-gray-200 rounded-xl shadow-sm mb-3 transition-all">
@@ -60,7 +55,9 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
               <input 
                 type="checkbox" 
                 checked={!!isOneTimeCompleted}
-                onChange={() => toggleStep(item.id, 'onetime')}
+                disabled={isLocked}
+                aria-label={`${displayName} done`}
+                onChange={() => toggleStep(stepKey('onetime'))}
                 className="w-5 h-5 mt-1 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer" 
               />
             )}
@@ -78,7 +75,7 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
                 {freq !== 'One-Time' && (
                   <span className="text-xs text-gray-500 flex items-center gap-1">
                     on the 
-                    <select className="bg-slate-50 border border-slate-200 rounded p-0.5 text-xs focus:ring-0 cursor-pointer">
+                    <select aria-label="Day of the month" disabled={isLocked} value={item.day || '1st'} onChange={(e) => updateFn(item.id, 'day', e.target.value)} className="bg-slate-50 border border-slate-200 rounded p-0.5 text-xs focus:ring-0 cursor-pointer">
                       <option>1st</option>
                       <option>15th</option>
                       <option>Last Day</option>
@@ -91,7 +88,9 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
           
           <select 
             value={freq} 
-            onChange={(e) => updateFn(item.id, e.target.value)}
+            aria-label="How often"
+            disabled={isLocked}
+            onChange={(e) => updateFn(item.id, 'frequency', e.target.value)}
             className="border-gray-200 rounded-md py-1.5 px-3 border bg-gray-50 text-xs font-bold text-gray-700 cursor-pointer shadow-sm"
           >
             <option value="Monthly">Monthly</option>
@@ -105,11 +104,13 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
           <div className="mt-4 pt-3 border-t border-gray-50">
             <div className="flex flex-wrap gap-2">
               {trackingSteps.map(step => {
-                const isChecked = completedSteps[`${item.id}-${step}`];
+                const isChecked = Boolean(completedSteps[stepKey(step)]);
                 return (
                   <button
                     key={step}
-                    onClick={() => toggleStep(item.id, step)}
+                    aria-pressed={isChecked}
+                    disabled={isLocked}
+                    onClick={() => toggleStep(stepKey(step))}
                     className={`px-2 py-1 text-[10px] font-bold rounded-md transition-colors border ${
                       isChecked 
                         ? 'bg-emerald-500 text-white border-emerald-600 shadow-inner' 
@@ -140,7 +141,7 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
           {contributions.length === 0 ? (
             <p className="text-sm text-gray-400 italic p-4 bg-white rounded-xl border border-dashed border-gray-300">No investments planned.</p>
           ) : (
-            contributions.map(c => renderTask(c, 'invest', updateContribFreq))
+            contributions.map(c => renderTask(c, 'invest', updateContribution))
           )}
         </div>
 
@@ -149,7 +150,7 @@ function ActionChecklist({ contributions, setContributions, debts, setDebts, fou
           {debts.length === 0 ? (
             <p className="text-sm text-gray-400 italic p-4 bg-white rounded-xl border border-dashed border-gray-300">No debt payments planned.</p>
           ) : (
-            debts.map(d => renderTask(d, 'debt', updateDebtFreq))
+            debts.map(d => renderTask(d, 'debt', updateDebt))
           )}
         </div>
       </div>

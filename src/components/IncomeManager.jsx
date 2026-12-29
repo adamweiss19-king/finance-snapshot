@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRevealNewItem } from '../hooks/useRevealNewItem';
 import CashFlowRow from './ui/CashFlowRow';
 
 
@@ -14,7 +14,10 @@ const INCOME_TYPES = [
 ];
 
 function IncomeManager({ data, setData, isLocked }) {
+  const [listRef, markAdded] = useRevealNewItem(data.length);
+
   const addIncome = () => {
+    markAdded();
     setData([...data, { id: Date.now(), name: '', type: 'W-2 Salary', isTaxable: true, gross: 0 }]);
   };
 
@@ -33,7 +36,7 @@ return (
         <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold mb-4">Cash Inflow</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
+      <div ref={listRef} className="flex-1 overflow-y-auto overflow-x-hidden max-h-[40vh] space-y-4 mb-4 pb-2 pr-1">
         {data.map((income) => (
           <CashFlowRow 
             key={income.id} item={income} type="income"

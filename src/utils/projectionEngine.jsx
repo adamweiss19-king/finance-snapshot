@@ -87,3 +87,8 @@ export function calculateProjections({
     projectedDebts   // EXPOSED FOR VARIANCE REPORT & WRAPPED MODAL!
   };
 }
+
+/** What a saved plan expected by December 31. Works it out for plans saved without it. */
+export function getPlanProjections(plan = {}) {
+  return Number.isFinite(plan.projections?.projectedNetWorth) ? plan.projections : calculateProjections(plan);
+}

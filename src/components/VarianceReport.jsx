@@ -1,4 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { matchItem } from '../utils/matchItem';
+import { getPlanProjections } from '../utils/projectionEngine';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
@@ -16,9 +18,7 @@ function VarianceReport({ snapshots }) {
     const snap = snapshots[selectedYear];
     const plan = snap.plan;
     const actual = snap.actuals;
-    const projections = plan.projections || {};
-
-    const findMatch = (arr, name) => (arr || []).find(i => i.name === name);
+    const projections = getPlanProjections(plan);
 
     // --- 1. MACRO SCORECARD MATH ---
     const planIncome = (plan.incomeData || []).reduce((sum, i) => sum + (Number(i.gross) || 0), 0);
@@ -32,7 +32,7 @@ function VarianceReport({ snapshots }) {
     const actualAssets = (actual.assetData || []).reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
     const actualDebts = (actual.debtData || []).reduce((sum, d) => sum + (Number(d.balance) || 0), 0);
     const actualNW = actualAssets - actualDebts;
-    const planNW = projections.projectedNetWorth || actualNW; 
+    const planNW = projections.projectedNetWorth; 
     const nwDelta = actualNW - planNW; // Positive is good
 
     // --- 2. MICRO BREAKDOWN MATH ---
@@ -40,7 +40,7 @@ function VarianceReport({ snapshots }) {
 
     // Income (Actual > Plan = Good)
     (plan.incomeData || []).forEach(p => {
-      const a = findMatch(actual.incomeData, p.name);
+      const a = matchItem(actual.incomeData, p);
       const aVal = a ? Number(a.gross) || 0 : 0;
       const pVal = Number(p.gross) || 0;
       micro.income.push({ name: p.name, plan: pVal, actual: aVal, delta: aVal - pVal, isGood: aVal >= pVal });
@@ -48,7 +48,7 @@ function VarianceReport({ snapshots }) {
 
     // Spending (Actual < Plan = Good)
     (plan.spendingData || []).forEach(p => {
-      const a = findMatch(actual.spendingData, p.name);
+      const a = matchItem(actual.spendingData, p);
       const aVal = a ? Number(a.amount) || 0 : 0;
       const pVal = Number(p.amount) || 0;
       micro.spending.push({ name: p.name, plan: pVal, actual: aVal, delta: pVal - aVal, isGood: aVal <= pVal });
@@ -56,7 +56,7 @@ function VarianceReport({ snapshots }) {
 
     // Assets (Actual > Predicted = Good)
     (projections.projectedAssets || []).forEach(p => {
-      const a = findMatch(actual.assetData, p.name);
+      const a = matchItem(actual.assetData, p);
       const aVal = a ? Number(a.balance) || 0 : 0;
       const pVal = Number(p.projectedEOY) || 0;
       micro.assets.push({ name: p.name, plan: pVal, actual: aVal, delta: aVal - pVal, isGood: aVal >= pVal });
@@ -64,7 +64,7 @@ function VarianceReport({ snapshots }) {
 
     // Debts (Actual < Predicted = Good)
     (projections.projectedDebts || []).forEach(p => {
-      const a = findMatch(actual.debtData, p.name);
+      const a = matchItem(actual.debtData, p);
       const aVal = a ? Number(a.balance) || 0 : 0;
       const pVal = Number(p.projectedEOY) || 0;
       micro.debts.push({ name: p.name, plan: pVal, actual: aVal, delta: pVal - aVal, isGood: aVal <= pVal });

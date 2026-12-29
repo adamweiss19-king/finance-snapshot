@@ -1,5 +1,3 @@
-import React from 'react';
-import Tooltip from './ui/Tooltip';
 import SummaryCard from './ui/SummaryCard';
 
 function FoundationSummary({ 
@@ -21,7 +19,7 @@ function FoundationSummary({
     <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-8 mt-4">
       <div className="mb-6 border-b border-gray-50 pb-4">
         <h3 className="text-2xl font-bold text-gray-800 tracking-tight">Financial Foundation</h3>
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-1">Annual Overview</p>
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-1">This year's plan at a glance</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -41,12 +39,12 @@ function FoundationSummary({
           tooltip="Estimated using the standard deduction and progressive IRS tax brackets. This is a planning tool, not professional tax advice."
         />
         <SummaryCard 
-          title="Liquid Investments" 
+          title="Planned New Investments" 
           amount={totalInvestments} 
           subtextLabel="Savings Rate" 
           subtextValue={`${totalIncome > 0 ? Math.round((totalInvestments / totalIncome) * 100) : 0}%`} 
           themeColor="sky" 
-          tooltip="Cash flow directed toward the market, retirement, and cash savings. This excludes real estate values and mortgage payments, which are tracked separately."
+          tooltip="New money you plan to put into savings, retirement and investments this year. It is not what you already own."
         />
         <SummaryCard 
           title="Debt Service" 
